@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The View</title>
+<style>body{font-family:sans-serif;max-width:600px;margin:auto;padding:12px}input,button,textarea{width:100%;margin:4px 0;padding:10px;box-sizing:border-box}.c{border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0}</style></head><body>
+<h2>The View – Find Merchants Who Accept Pi</h2>
+<button id="login">تسجيل الدخول بـ Pi</button><p id="user"></p>
+<h3>بحث</h3>
+<input id="country" placeholder="الدولة"><input id="city" placeholder="المدينة"><input id="category" placeholder="النوع (مطعم، صالون...)">
+<button id="search">بحث</button><div id="list"></div>
+<h3>سجّل كتاجر</h3>
+<input id="name" placeholder="اسم المحل"><input id="rcategory" placeholder="النوع"><input id="rcountry" placeholder="الدولة"><input id="rcity" placeholder="المدينة"><input id="phone" placeholder="الهاتف"><textarea id="desc" placeholder="وصف"></textarea>
+<button id="reg">إرسال للمراجعة</button><p id="msg"></p>
+<script>
+const $ = id => document.getElementById(id);
+setTimeout(()=>{const s=document.createElement('script');s.src='https://sdk.minepi.com/pi-sdk.js';s.onload=()=>Pi.init({version:'2.0',sandbox:true});document.head.appendChild(s);},1500);
+$('login').onclick = async () => {
+  if (!window.Pi) return alert('افتح التطبيق من Pi Browser');
+  try { const a = await Pi.authenticate(['username'], () => {}); $('user').textContent = 'مرحباً ' + a.user.username; }
+  catch (e) { $('user').textContent = 'فشل تسجيل الدخول'; }
+};
+async function search() {
+  const q = new URLSearchParams({ country: $('country').value, city: $('city').value, category: $('category').value });
+  const r = await (await fetch('/api/merchants?' + q)).json();
+  $('list').textContent = '';
+  if (!r.length) $('list').textContent = 'لا نتائج';
+  r.forEach(m => { const d = document.createElement('div'); d.className = 'c'; d.textContent = m.name + ' | ' + m.category + ' | ' + m.city + ', ' + m.country + ' | ' + m.phone + ' | ' + m.description; $('list').appendChild(d); });
+}
+$('search').onclick = search; search();
+$('reg').onclick = async () => {
+  const r = await fetch('/api/merchants', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: $('name').value, category: $('rcategory').value, country: $('rcountry').value, city: $('rcity').value, phone: $('phone').value, description: $('desc').value }) });
+  $('msg').textContent = r.ok ? 'تم الإرسال، بانتظار المراجعة' : 'عبّي الاسم والدولة والمدينة';
+};
+</script></body></html>

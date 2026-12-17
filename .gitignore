@@ -1,0 +1,4 @@
+node_modules
+merchants.json
+.env
+server.log

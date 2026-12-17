@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="font-family:sans-serif;padding:12px"><h3>Admin</h3>
+<input id="p" type="password" placeholder="password"><button id="go">Load</button><div id="l"></div>
+<script>
+const $ = id => document.getElementById(id);
+$('go').onclick = async () => {
+  const r = await fetch('/api/admin/pending', { headers: { 'x-admin': $('p').value } });
+  if (!r.ok) { $('l').textContent = 'wrong password'; return; }
+  const a = await r.json(); $('l').textContent = a.length ? '' : 'none';
+  a.forEach(m => {
+    const d = document.createElement('div');
+    d.textContent = m.name + ' | ' + m.city + ', ' + m.country + ' | ' + m.phone + ' ';
+    const b = document.createElement('button'); b.textContent = 'Approve';
+    b.onclick = async () => { await fetch('/api/admin/approve/' + m.id, { method: 'POST', headers: { 'x-admin': $('p').value } }); d.remove(); };
+    d.appendChild(b); $('l').appendChild(d);
+  });
+};
+</script>
+EO
