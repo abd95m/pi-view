@@ -12,7 +12,7 @@
 <button id="reg">إرسال للمراجعة</button><p id="msg"></p>
 <script>
 const $ = id => document.getElementById(id);
-setTimeout(()=>{const s=document.createElement('script');s.src='https://sdk.minepi.com/pi-sdk.js';s.onload=()=>Pi.init({version:'2.0',sandbox:false});document.head.appendChild(s);},1500);
+setTimeout(()=>{const s=document.createElement('script');s.src='https://sdk.minepi.com/pi-sdk.js';s.onload=()=>Pi.init({version:'2.0',sandbox:true});document.head.appendChild(s);},1500);
 $('login').onclick = async () => {
   if (!window.Pi) return alert('افتح التطبيق من Pi Browser');
   try { const a = await Pi.authenticate(['username'], () => {}); $('user').textContent = 'مرحباً ' + a.user.username; }
